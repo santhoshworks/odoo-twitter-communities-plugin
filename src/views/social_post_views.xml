@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Extend Social Post Form View to add Community Selection -->
+    <record id="social_post_view_form_community" model="ir.ui.view">
+        <field name="name">social.post.form.community</field>
+        <field name="model">social.post</field>
+        <field name="inherit_id" ref="social.social_post_view_form"/>
+        <field name="arch" type="xml">
+            <!-- Add community selection after account selection -->
+            <xpath expr="//field[@name='account_ids']" position="after">
+                <field name="twitter_community_id"
+                       options="{'no_create': True, 'no_open': True}"
+                       attrs="{'invisible': [('account_ids', '=', [])]}"/>
+                <field name="post_to_community" invisible="1"/>
+            </xpath>
+
+            <!-- Add visual indicator when posting to community -->
+            <xpath expr="//div[hasclass('o_social_post_message')]" position="before">
+                <div class="alert alert-info" role="alert"
+                     attrs="{'invisible': [('post_to_community', '=', False)]}">
+                    <i class="fa fa-users me-2"/>
+                    This post will be published to the selected Twitter Community.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Extend Social Post Kanban View -->
+    <record id="social_post_view_kanban_community" model="ir.ui.view">
+        <field name="name">social.post.kanban.community</field>
+        <field name="model">social.post</field>
+        <field name="inherit_id" ref="social.social_post_view_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//templates" position="before">
+                <field name="twitter_community_id"/>
+                <field name="post_to_community"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Extend Social Post Search View -->
+    <record id="social_post_view_search_community" model="ir.ui.view">
+        <field name="name">social.post.search.community</field>
+        <field name="model">social.post</field>
+        <field name="inherit_id" ref="social.social_post_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='my_posts']" position="after">
+                <separator/>
+                <filter name="community_posts"
+                        string="Community Posts"
+                        domain="[('post_to_community', '=', True)]"/>
+                <filter name="feed_posts"
+                        string="Main Feed Posts"
+                        domain="[('post_to_community', '=', False)]"/>
+            </xpath>
+            <xpath expr="//group" position="inside">
+                <filter name="group_by_community"
+                        string="Community"
+                        context="{'group_by': 'twitter_community_id'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

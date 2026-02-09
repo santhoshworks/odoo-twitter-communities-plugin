@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Twitter Community Tree View -->
+    <record id="social_twitter_community_view_tree" model="ir.ui.view">
+        <field name="name">social.twitter.community.tree</field>
+        <field name="model">social.twitter.community</field>
+        <field name="arch" type="xml">
+            <tree string="Twitter Communities">
+                <field name="name"/>
+                <field name="social_account_id"/>
+                <field name="member_count"/>
+                <field name="is_public"/>
+                <field name="last_synced"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Twitter Community Form View -->
+    <record id="social_twitter_community_view_form" model="ir.ui.view">
+        <field name="name">social.twitter.community.form</field>
+        <field name="model">social.twitter.community</field>
+        <field name="arch" type="xml">
+            <form string="Twitter Community">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Community Name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="twitter_community_id"/>
+                            <field name="social_account_id"/>
+                            <field name="is_public"/>
+                        </group>
+                        <group>
+                            <field name="member_count"/>
+                            <field name="last_synced"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Twitter Community Search View -->
+    <record id="social_twitter_community_view_search" model="ir.ui.view">
+        <field name="name">social.twitter.community.search</field>
+        <field name="model">social.twitter.community</field>
+        <field name="arch" type="xml">
+            <search string="Search Communities">
+                <field name="name"/>
+                <field name="social_account_id"/>
+                <filter name="public" string="Public" domain="[('is_public', '=', True)]"/>
+                <filter name="private" string="Private" domain="[('is_public', '=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_account" string="Twitter Account"
+                            context="{'group_by': 'social_account_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Twitter Community Action -->
+    <record id="social_twitter_community_action" model="ir.actions.act_window">
+        <field name="name">Twitter Communities</field>
+        <field name="res_model">social.twitter.community</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No Twitter Communities found
+            </p>
+            <p>
+                Click "Sync Communities" on your Twitter account to fetch your communities.
+            </p>
+        </field>
+    </record>
+
+    <!-- Add menu item under Social Marketing Configuration -->
+    <menuitem id="social_twitter_community_menu"
+              name="Twitter Communities"
+              parent="social.social_menu_configuration"
+              action="social_twitter_community_action"
+              sequence="20"/>
+
+    <!-- Extend Social Account Form to add Community Management -->
+    <record id="social_account_view_form_community" model="ir.ui.view">
+        <field name="name">social.account.form.community</field>
+        <field name="model">social.account</field>
+        <field name="inherit_id" ref="social.social_account_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <notebook attrs="{'invisible': [('media_type', '!=', 'twitter')]}">
+                    <page string="Communities" name="communities">
+                        <group>
+                            <group>
+                                <field name="twitter_community_count" string="Total Communities"/>
+                                <field name="last_community_sync"/>
+                            </group>
+                            <group>
+                                <button name="action_sync_twitter_communities"
+                                        string="Sync Communities"
+                                        type="object"
+                                        class="btn-primary"
+                                        icon="fa-refresh"/>
+                                <button name="action_view_twitter_communities"
+                                        string="View Communities"
+                                        type="object"
+                                        class="btn-secondary"
+                                        icon="fa-users"/>
+                            </group>
+                        </group>
+                        <field name="twitter_community_ids" mode="tree">
+                            <tree string="Communities" editable="bottom">
+                                <field name="name"/>
+                                <field name="member_count"/>
+                                <field name="is_public"/>
+                                <field name="last_synced"/>
+                            </tree>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+</odoo>

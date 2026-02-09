@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Extend Social Post Kanban Template to show community badge -->
+    <t t-name="social_twitter_communities.SocialPostKanbanCommunityBadge">
+        <t t-if="record.post_to_community.raw_value">
+            <span class="badge bg-info ms-1" title="Posted to Twitter Community">
+                <i class="fa fa-users me-1"/>
+                <t t-esc="record.twitter_community_id.value"/>
+            </span>
+        </t>
+    </t>
+</templates>
